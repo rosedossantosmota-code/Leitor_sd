@@ -1,5 +1,7 @@
 name: Gerar APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +25,13 @@ jobs:
         with:
           name: LeitorSD-debug
           path: LeitorSD/app/build/outputs/apk/debug/app-debug.apk
+      # Link direto, sem precisar entrar na conta:
+      # https://github.com/<dono>/<repo>/releases/latest/download/San.apk
+      - name: Publicar APK para baixar direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp LeitorSD/app/build/outputs/apk/debug/app-debug.apk San.apk
+          gh release create "build-${{ github.run_number }}" San.apk \
+            --target "${{ github.sha }}" --title "San (build ${{ github.run_number }})" \
+            --notes "APK gerado automaticamente. Baixe o San.apk e instale por cima do app." --latest
